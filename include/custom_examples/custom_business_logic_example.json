@@ -1,0 +1,41 @@
+{
+  "analysis_code": "custom_biz",
+  "dag_id": "analysis_custom_business_logic_example",
+  "display_name": "Custom Business Logic Example",
+  "description": "DagFactory 대신 hand-written task 흐름으로 다양한 파라미터 규칙을 표현하는 예제",
+  "schedule": "15 3 * * *",
+  "start_date": "2026-01-01T00:00:00+09:00",
+  "catchup": false,
+  "tags": ["analysis", "oracle", "custom", "example"],
+  "owner": "analytics-platform",
+  "retries": 2,
+  "retry_delay_minutes": 5,
+  "max_active_runs": 1,
+  "oracle_conn_id": "oracle_analytics",
+  "oracle_pool": "oracle_dml",
+  "http_pool": "chart_api",
+  "workorder_limit": 10000,
+  "chart_fetch_size": 500,
+  "chart_api": {
+    "http_conn_id": "chart_api",
+    "endpoint": "/v1/charts/render",
+    "method": "POST",
+    "timeout_seconds": 30,
+    "batch_size": 100,
+    "headers": {
+      "X-Analysis-Code": "custom_biz"
+    }
+  },
+  "sql": {
+    "prepare_batch": "sql/custom_business_example/prepare_batch.sql",
+    "summarize_batch": "sql/custom_business_example/summarize_batch.sql",
+    "merge_target": "sql/custom_business_example/merge_target.sql",
+    "generate_chart_params": "sql/custom_business_example/generate_chart_params.sql",
+    "select_chart_params": "sql/custom_business_example/select_chart_params.sql",
+    "finalize_batch": "sql/custom_business_example/finalize_batch.sql"
+  },
+  "sql_context": {
+    "source_schema": "OPS",
+    "target_schema": "ANALYTICS"
+  }
+}

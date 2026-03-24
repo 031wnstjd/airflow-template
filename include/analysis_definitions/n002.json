@@ -1,0 +1,41 @@
+{
+  "analysis_code": "n002",
+  "dag_id": "analysis_n002_batch",
+  "display_name": "N002 Analysis Batch",
+  "description": "N002 분석용 Oracle -> Oracle -> Chart API 배치",
+  "schedule": "30 2 * * *",
+  "start_date": "2026-01-01T00:00:00+09:00",
+  "catchup": false,
+  "tags": ["analysis", "oracle", "n002"],
+  "owner": "analytics-platform",
+  "retries": 2,
+  "retry_delay_minutes": 5,
+  "max_active_runs": 1,
+  "oracle_conn_id": "oracle_analytics",
+  "oracle_pool": "oracle_dml",
+  "http_pool": "chart_api",
+  "workorder_limit": 10000,
+  "chart_fetch_size": 500,
+  "chart_api": {
+    "http_conn_id": "chart_api",
+    "endpoint": "/v1/charts/render",
+    "method": "POST",
+    "timeout_seconds": 30,
+    "batch_size": 50,
+    "headers": {
+      "X-Analysis-Code": "n002"
+    }
+  },
+  "sql": {
+    "prepare_batch": "sql/n002/prepare_batch.sql",
+    "summarize_batch": "sql/n002/summarize_batch.sql",
+    "merge_target": "sql/n002/merge_target.sql",
+    "generate_chart_params": "sql/n002/generate_chart_params.sql",
+    "select_chart_params": "sql/n002/select_chart_params.sql",
+    "finalize_batch": "sql/n002/finalize_batch.sql"
+  },
+  "sql_context": {
+    "source_schema": "OPS",
+    "target_schema": "ANALYTICS"
+  }
+}
